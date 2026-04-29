@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Dashboard - Dashboard del Clima</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .search-box {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box input {
+            flex: 1;
+            min-width: 250px;
+            padding: 0.8rem 1rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .search-box button {
+            padding: 0.8rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .search-box button:hover {
+            transform: translateY(-2px);
+        }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .weather-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .weather-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.15);
+        }
+
+        .weather-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 1rem;
+        }
+
+        .weather-header h2 {
+            color: #667eea;
+            font-size: 1.5rem;
+        }
+
+        .weather-icon {
+            font-size: 2rem;
+        }
+
+        .temperature {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .condition {
+            font-size: 1.1rem;
+            color: #666;
+            text-transform: capitalize;
+            margin-bottom: 1rem;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .detail {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .detail-label {
+            font-size: 0.85rem;
+            color: #999;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .detail-value {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .forecast {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+        }
+
+        .forecast h3 {
+            color: #667eea;
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+        }
+
+        .forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .forecast-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            transition: background 0.3s;
+        }
+
+        .forecast-item:hover {
+            background: #e8eaf6;
+        }
+
+        .forecast-time {
+            font-size: 0.9rem;
+            color: #999;
+            margin-bottom: 0.5rem;
+        }
+
+        .forecast-icon {
+            font-size: 1.8rem;
+            margin: 0.5rem 0;
+        }
+
+        .forecast-temp {
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .loading {
+            text-align: center;
+            color: white;
+            font-size: 1.2rem;
+            margin: 2rem;
+            display: none;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .favorites {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            margin-top: 2rem;
+        }
+
+        .favorites h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        .favorite-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .favorite-btn {
+            background: #f0f0f0;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .favorite-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .favorite-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .search-box {
+                flex-direction: column;
+            }
+
+            .weather-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .temperature {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌤️ Weather Dashboard</h1>
+            <p>Dashboard del Clima en Tiempo Real</p>
+        </header>
+
+        <div class="error" id="error"></div>
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Cargando datos del clima...</p>
+        </div>
+
+        <div class="search-box">
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="Busca una ciudad... (ej: Madrid, New York, Tokyo)"
+                autocomplete="off"
+            >
+            <button onclick="searchWeather()">Buscar</button>
+        </div>
+
+        <div class="weather-grid" id="weatherGrid">
+            <!-- Tarjetas de clima se cargarán aquí -->
+        </div>
+
+        <div class="forecast" id="forecastContainer" style="display: none;">
+            <h3>📅 Pronóstico de 5 Días</h3>
+            <div class="forecast-grid" id="forecastGrid">
+                <!-- Pronóstico se cargará aquí -->
+            </div>
+        </div>
+
+        <div class="favorites">
+            <h3>⭐ Ciudades Favoritas</h3>
+            <div class="favorite-list" id="favoriteList">
+                <button class="favorite-btn" onclick="searchCityByButton('Madrid')">Madrid</button>
+                <button class="favorite-btn" onclick="searchCityByButton('Barcelona')">Barcelona</button>
+                <button class="favorite-btn" onclick="searchCityByButton('New York')">New York</button>
+                <button class="favorite-btn" onclick="searchCityByButton('London')">London</button>
+                <button class="favorite-btn" onclick="searchCityByButton('Tokyo')">Tokyo</button>
+                <button class="favorite-btn" onclick="searchCityByButton('Paris')">Paris</button>
+                <button class="favorite-btn" onclick="searchCityByButton('Sydney')">Sydney</button>
+                <button class="favorite-btn" onclick="searchCityByButton('Dubai')">Dubai</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = '5d7f3e1a4c6b8f2e9d1c3b5a7f9e1d3c'; // API Key de ejemplo
+        const WEATHER_API = 'https://api.openweathermap.org/data/2.5/weather';
+        const FORECAST_API = 'https://api.openweathermap.org/data/2.5/forecast';
+
+        // Alternativa: Usar Open-Meteo (sin necesidad de API key)
+        const OPEN_METEO_API = 'https://api.open-meteo.com/v1/forecast';
+        const GEOCODING_API = 'https://geocoding-api.open-meteo.com/v1/search';
+
+        let currentCity = 'Madrid';
+
+        // Función para obtener coordenadas de una ciudad
+        async function getCoordinates(cityName) {
+            try {
+                const response = await fetch(
+                    `${GEOCODING_API}?name=${cityName}&count=1&language=es&format=json`
+                );
+                const data = await response.json();
+                
+                if (data.results && data.results.length > 0) {
+                    return data.results[0];
+                }
+                throw new Error('Ciudad no encontrada');
+            } catch (error) {
+                console.error('Error:', error);
+                showError('No se encontró la ciudad. Intenta con otro nombre.');
+                return null;
+            }
+        }
+
+        // Función para obtener el clima actual
+        async function getWeather(cityName) {
+            showLoading(true);
+            try {
+                const location = await getCoordinates(cityName);
+                if (!location) {
+                    showLoading(false);
+                    return;
+                }
+
+                const response = await fetch(
+                    `${OPEN_METEO_API}?latitude=${location.latitude}&longitude=${location.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=celsius&wind_speed_unit=kmh&timezone=auto`
+                );
+                const data = await response.json();
+
+                displayWeather(data, location);
+                currentCity = cityName;
+                showLoading(false);
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Error al obtener datos del clima. Intenta de nuevo.');
+                showLoading(false);
+            }
+        }
+
+        // Función para mostrar el clima
+        function displayWeather(data, location) {
+            const current = data.current;
+            const daily = data.daily;
+            const weatherGrid = document.getElementById('weatherGrid');
+            
+            // Mapeo de códigos de clima a emojis
+            const weatherEmojis = {
+                0: '☀️', // Despejado
+                1: '🌤️', // Mayormente despejado
+                2: '⛅', // Parcialmente nublado
+                3: '☁️', // Nublado
+                45: '🌫️', // Niebla
+                48: '🌫️', // Niebla depósitos de hielo
+                51: '🌧️', // Llovizna ligera
+                53: '🌧️', // Llovizna moderada
+                55: '⛈️', // Llovizna densa
+                61: '🌧️', // Lluvia ligera
+                63: '🌧️', // Lluvia moderada
+                65: '⛈️', // Lluvia densa
+                71: '❄️', // Nieve ligera
+                73: '❄️', // Nieve moderada
+                75: '❄️', // Nieve densa
+                77: '❄️', // Granos de nieve
+                80: '🌧️', // Chaparrones ligeros
+                81: '⛈️', // Chaparrones moderados
+                82: '⛈️', // Chaparrones violentos
+                85: '❄️', // Chaparrón de nieve ligero
+                86: '❄️', // Chaparrón de nieve densa
+                95: '⛈️', // Tormenta
+                96: '⛈️', // Tormenta con granizo ligero
+                97: '⛈️'  // Tormenta con granizo densa
+            };
+
+            const weatherCode = current.weather_code;
+            const emoji = weatherEmojis[weatherCode] || '🌤️';
+            const weatherDesc = getWeatherDescription(weatherCode);
+
+            const html = `
+                <div class="weather-card">
+                    <div class="weather-header">
+                        <h2>${location.name}, ${location.country}</h2>
+                        <span class="weather-icon">${emoji}</span>
+                    </div>
+                    <div class="temperature">${current.temperature_2m}°C</div>
+                    <div class="condition">${weatherDesc}</div>
+                    <div class="weather-details">
+                        <div class="detail">
+                            <div class="detail-label">Sensación Térmica</div>
+                            <div class="detail-value">${current.apparent_temperature}°C</div>
+                        </div>
+                        <div class="detail">
+                            <div class="detail-label">Humedad</div>
+                            <div class="detail-value">${current.relative_humidity_2m}%</div>
+                        </div>
+                        <div class="detail">
+                            <div class="detail-label">Velocidad del Viento</div>
+                            <div class="detail-value">${current.wind_speed_10m} km/h</div>
+                        </div>
+                        <div class="detail">
+                            <div class="detail-label">Coordenadas</div>
+                            <div class="detail-value">${location.latitude.toFixed(2)}°, ${location.longitude.toFixed(2)}°</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            weatherGrid.innerHTML = html;
+
+            // Mostrar pronóstico
+            displayForecast(daily, weatherEmojis);
+        }
+
+        // Función para mostrar el pronóstico
+        function displayForecast(daily, weatherEmojis) {
+            const forecastGrid = document.getElementById('forecastGrid');
+            const forecastContainer = document.getElementById('forecastContainer');
+            
+            let html = '';
+            for (let i = 0; i < Math.min(5, daily.time.length); i++) {
+                const date = new Date(daily.time[i]);
+                const dayName = date.toLocaleDateString('es-ES', { weekday: 'short' });
+                const weatherCode = daily.weather_code[i];
+                const emoji = weatherEmojis[weatherCode] || '🌤️';
+                const maxTemp = daily.temperature_2m_max[i];
+                const minTemp = daily.temperature_2m_min[i];
+
+                html += `
+                    <div class="forecast-item">
+                        <div class="forecast-time">${dayName}</div>
+                        <div class="forecast-icon">${emoji}</div>
+                        <div class="forecast-temp">${maxTemp}° / ${minTemp}°</div>
+                    </div>
+                `;
+            }
+
+            forecastGrid.innerHTML = html;
+            forecastContainer.style.display = 'block';
+        }
+
+        // Función para obtener descripción del clima
+        function getWeatherDescription(code) {
+            const descriptions = {
+                0: 'Despejado',
+                1: 'Principalmente despejado',
+                2: 'Parcialmente nublado',
+                3: 'Nublado',
+                45: 'Niebla',
+                48: 'Niebla con escarcha',
+                51: 'Llovizna ligera',
+                53: 'Llovizna moderada',
+                55: 'Llovizna densa',
+                61: 'Lluvia ligera',
+                63: 'Lluvia moderada',
+                65: 'Lluvia densa',
+                71: 'Nieve ligera',
+                73: 'Nieve moderada',
+                75: 'Nieve densa',
+                77: 'Granos de nieve',
+                80: 'Chaparrones ligeros',
+                81: 'Chaparrones moderados',
+                82: 'Chaparrones violentos',
+                85: 'Chaparrón de nieve ligero',
+                86: 'Chaparrón de nieve densa',
+                95: 'Tormenta',
+                96: 'Tormenta con granizo',
+                97: 'Tormenta con granizo fuerte'
+            };
+            return descriptions[code] || 'Clima variable';
+        }
+
+        // Función para buscar clima
+        function searchWeather() {
+            const input = document.getElementById('searchInput').value.trim();
+            if (input) {
+                getWeather(input);
+                document.getElementById('searchInput').value = '';
+            }
+        }
+
+        // Función para buscar por botón de ciudad
+        function searchCityByButton(city) {
+            getWeather(city);
+        }
+
+        // Función para mostrar/ocultar loading
+        function showLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+        }
+
+        // Función para mostrar errores
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Event listener para Enter en el input
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchWeather();
+            }
+        });
+
+        // Cargar clima al iniciar
+        window.addEventListener('load', () => {
+            getWeather('Madrid');
+        });
+    </script>
+</body>
+</html>
